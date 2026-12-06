@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#087a4b" />
+    <meta name="description" content="Dawaya — your daily health companion" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <title>Dawaya | Your health companion</title>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <a class="brand" href="#"
+          ><span class="logo">✚</span><span>Dawaya</span></a
+        >
+        <div class="side-caption" data-i18n="workspace">مساحة الرعاية</div>
+        <nav>
+          <button class="nav active" data-page="home">
+            <i>⌂</i><span data-i18n="home">الرئيسية</span>
+          </button>
+          <button class="nav" data-page="meds">
+            <i>✚</i><span data-i18n="myMeds">أدويتي</span>
+          </button>
+          <button class="nav" data-page="prescription">
+            <i>▧</i><span data-i18n="prescription">الروشتة</span>
+          </button>
+          <button class="nav" data-page="assistant">
+            <i>✧</i><span data-i18n="assistant">مساعد Dawaya AI</span>
+          </button>
+          <button class="nav" data-page="emergency">
+            <i>＋</i><span data-i18n="emergency">الطوارئ</span>
+          </button>
+          <button class="nav" data-page="profile">
+            <i>◉</i><span data-i18n="profile">ملفي الصحي</span>
+          </button>
+          <button class="nav" data-page="creator">
+            <i>✦</i><span data-i18n="creator">صانع الموقع</span>
+          </button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="privacy-card">
+            <b>♧ <span data-i18n="privacy">الخصوصية أولاً</span></b
+            ><small data-i18n="privacySub">بياناتك تبقى في هذا المتصفح.</small>
+          </div>
+          <button id="langSwitch" class="lang-switch">English</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="mobile-brand">
+            <span class="logo">✚</span><b>Dawaya</b>
+          </div>
+          <div>
+            <small class="eyebrow" data-i18n="daily">رعايتك اليومية</small>
+            <h1 id="pageHeading" data-i18n="home">الرئيسية</h1>
+          </div>
+          <div class="top-right">
+            <span class="secure"
+              >● <span data-i18n="privateSpace">مساحة خاصة</span></span
+            >
+            <button id="profileAvatar" class="avatar">D</button>
+          </div>
+        </header>
+
+        <section class="page show" id="page-home">
+          <div class="hero">
+            <div class="hero-content">
+              <span class="hero-label" data-i18n="welcome"
+                >أهلاً بك في Dawaya</span
+              >
+              <h2 data-i18n="heroTitle">رعاية أذكى، ليوم أكثر اطمئناناً.</h2>
+              <p data-i18n="heroText">
+                نظّم أدويتك، اسأل مساعدك الصحي، واعثر على المساعدة عند الحاجة.
+              </p>
+              <button class="btn light" data-jump="meds" data-i18n="manage">
+                إدارة أدويتي ←
+              </button>
+            </div>
+            <div class="globe-scene" aria-hidden="true">
+              <div class="globe-sphere"></div>
+            </div>
+            <div class="hero-cross">✚</div>
+            <div class="hero-circle"></div>
+          </div>
+
+          <div class="section-head">
+            <div>
+              <small class="eyebrow" data-i18n="overview">نظرة عامة</small>
+              <h2 data-i18n="summary">ملخصك الصحي</h2>
+            </div>
+            <span id="today" class="date"></span>
+          </div>
+
+          <div class="stats">
+            <article class="stat">
+              <span class="stat-icon">✚</span
+              ><small data-i18n="registered">الأدوية المسجلة</small
+              ><b id="medCount">0</b
+              ><em data-i18n="onDevice">على هذا الجهاز</em>
+            </article>
+            <article class="stat">
+              <span class="stat-icon">◷</span
+              ><small data-i18n="reminders">مواعيد اليوم</small
+              ><b id="remCount">0</b
+              ><em data-i18n="savedSchedule">حسب جدولك</em>
+            </article>
+            <article class="stat">
+              <span class="stat-icon">⌖</span
+              ><small data-i18n="pharmacy">الصيدلية المفضلة</small
+              ><b id="pharmacyStat" class="small-stat">—</b
+              ><em data-i18n="profileSetting">من الملف الصحي</em>
+            </article>
+          </div>
+
+          <div class="two-col">
+            <article class="card">
+              <div class="card-head">
+                <h3 data-i18n="medicineSchedule">جدول الأدوية</h3>
+                <button class="link" data-jump="meds" data-i18n="viewAll">
+                  عرض الكل
+                </button>
+              </div>
+              <div id="homeMeds" class="simple-list">
+                <div class="empty" data-i18n="noMeds">لم تضف أدوية بعد.</div>
+              </div>
+            </article>
+            <article class="card promo">
+              <span class="spark">✧</span
+              ><small class="eyebrow">DAWAYA AI</small>
+              <h3 data-i18n="ask">اسأل Dawaya</h3>
+              <p data-i18n="askText">
+                معلومات صحية عامة بالعربية أو الإنجليزية.
+              </p>
+              <button
+                class="btn outline"
+                data-jump="assistant"
+                data-i18n="chatNow"
+              >
+                ابدأ المحادثة
+              </button>
+            </article>
+          </div>
+
+          <button class="emergency-strip" data-jump="emergency">
+            <b class="alert">!</b>
+            <span
+              ><strong data-i18n="needHelp">تحتاج مساعدة طارئة؟</strong
+              ><small data-i18n="helpText"
+                >اعثر على مستشفى قريب أو اتصل بالإسعاف 123.</small
+              ></span
+            >
+            <b>←</b>
+          </button>
+        </section>
+
+        <section class="page" id="page-meds">
+          <div class="section-head">
+            <div>
+              <small class="eyebrow" data-i18n="organize">نظّم رعايتك</small>
+              <h2 data-i18n="myMeds">أدويتي</h2>
+            </div>
+            <button id="showMedForm" class="btn">
+              ＋ <span data-i18n="addMed">إضافة دواء</span>
+            </button>
+          </div>
+          <div class="card form-card" id="medFormWrap" hidden>
+            <h3 data-i18n="addMed">إضافة دواء</h3>
+            <form id="medForm" class="form-grid">
+              <label
+                ><span data-i18n="medName">اسم الدواء</span
+                ><input id="medName" required maxlength="80"
+              /></label>
+              <label
+                ><span data-i18n="prescribedDose">الجرعة كما في الوصفة</span
+                ><input
+                  id="medDose"
+                  maxlength="100"
+                  placeholder="اكتب التعليمات كما وصفها الطبيب"
+              /></label>
+              <label
+                ><span data-i18n="takeAt">موعد التناول</span
+                ><input id="medTime" type="time" required
+              /></label>
+              <label
+                ><span data-i18n="medNotes">ملاحظات (اختياري)</span
+                ><input id="medNotes" maxlength="150"
+              /></label>
+              <label class="check-label"
+                ><input type="checkbox" id="dailyReminder" checked /><span
+                  data-i18n="enableReminder"
+                  >تفعيل تذكير يومي أثناء فتح الموقع</span
+                ></label
+              >
+              <div class="form-actions">
+                <button class="btn" type="submit" data-i18n="save">حفظ</button>
+                <button
+                  class="btn ghost"
+                  type="button"
+                  id="cancelMed"
+                  data-i18n="cancel"
+                >
+                  إلغاء
+                </button>
+              </div>
+            </form>
+            <p class="hint" data-i18n="doseSafety">
+              أدخل تعليمات الطبيب كما هي. لا تستخدم Dawaya لتحديد الجرعات أو
+              تغييرها.
+            </p>
+          </div>
+          <div id="medList" class="med-grid">
+            <div class="empty" data-i18n="noMeds">لم تضف أدوية بعد.</div>
+          </div>
+        </section>
+
+        <section class="page" id="page-prescription">
+          <div class="section-head">
+            <div>
+              <small class="eyebrow">PRESCRIPTION READER</small>
+              <h2 data-i18n="prescriptionTitle">قارئ الروشتة</h2>
+            </div>
+          </div>
+          <div class="card prescription-card">
+            <div class="upload-area">
+              <div class="upload-icon">▧</div>
+              <h3 data-i18n="uploadTitle">ارفع صورة الروشتة</h3>
+              <p data-i18n="uploadText">
+                ستتم محاولة قراءة النص داخل متصفحك. راجع كل كلمة بنفسك قبل
+                استخدامها.
+              </p>
+              <label class="btn upload-btn"
+                ><span data-i18n="choosePhoto">اختيار صورة</span
+                ><input id="rxFile" type="file" accept="image/*" hidden
+              /></label>
+            </div>
+            <img id="rxPreview" alt="Prescription preview" hidden />
+            <div id="ocrProgress" class="progress" hidden>
+              <div id="ocrBar"></div>
+            </div>
+            <p id="ocrStatus" class="hint" aria-live="polite"></p>
+            <label class="text-label"
+              ><span data-i18n="recognizedText"
+                >النص المستخرج (قابل للتعديل)</span
+              ><textarea
+                id="rxText"
+                rows="7"
+                maxlength="5000"
+                placeholder="سيظهر النص هنا بعد المعالجة..."
+              ></textarea>
+            </label>
+            <div class="form-actions">
+              <button
+                id="sendRxToAI"
+                class="btn"
+                type="button"
+                data-i18n="askAIAboutRx"
+              >
+                اسأل AI عن النص
+              </button>
+              <button
+                id="copyRx"
+                class="btn ghost"
+                type="button"
+                data-i18n="copyText"
+              >
+                نسخ النص
+              </button>
+            </div>
+            <p class="warning" data-i18n="rxWarning">
+              تنبيه: OCR قد يخطئ في أسماء الأدوية والجرعات. لا تعتمد على القراءة
+              الآلية لتناول الدواء. أكّد كل شيء مع الصيدلي أو الطبيب.
+            </p>
+          </div>
+        </section>
+
+        <section class="page" id="page-assistant">
+          <div class="section-head">
+            <div>
+              <small class="eyebrow">DAWAYA AI</small>
+              <h2 data-i18n="assistantTitle">مساعدك الصحي الذكي</h2>
+            </div>
+            <span id="aiStatus" class="status">● Checking AI…</span>
+          </div>
+          <div class="chat-layout">
+            <div class="card chat-card">
+              <div class="chat-top">
+                <span class="ai-logo">✧</span>
+                <div>
+                  <b>Dawaya AI</b
+                  ><small data-i18n="generalInfo">معلومات صحية عامة فقط</small>
+                </div>
+                <span class="ai-pill">AI</span>
+              </div>
+              <div id="chatMessages" class="messages">
+                <div class="bubble bot" data-i18n="chatWelcome">
+                  أهلاً! أنا مساعد Dawaya. أستطيع شرح معلومات صحية عامة. كيف
+                  أساعدك؟
+                </div>
+              </div>
+              <form id="chatForm" class="chat-input">
+                <button
+                  id="voiceInput"
+                  class="voice"
+                  type="button"
+                  title="Voice input"
+                >
+                  🎙
+                </button>
+                <input
+                  id="chatText"
+                  maxlength="4000"
+                  data-i18n-placeholder="chatPlaceholder"
+                  placeholder="اكتب سؤالك..."
+                />
+                <button class="send" type="submit">➤</button>
+              </form>
+              <div class="chat-disclaimer" data-i18n="chatDisclaimer">
+                ليس بديلاً عن الطبيب أو الصيدلي. للطوارئ اتصل بـ123.
+              </div>
+            </div>
+            <aside class="card chat-aside">
+              <span class="spark">✧</span>
+              <h3 data-i18n="askAbout">يمكنك السؤال عن</h3>
+              <ul>
+                <li data-i18n="topic1">شرح مصطلحات صحية عامة</li>
+                <li data-i18n="topic2">معلومات عامة عن الأدوية</li>
+                <li data-i18n="topic3">الاستعداد لزيارة الطبيب</li>
+              </ul>
+              <p class="warning" data-i18n="aiLimit">
+                لا يشخّص ولا يصف العلاج ولا يغيّر الجرعات.
+              </p>
+              <label class="check-label"
+                ><input id="speakReplies" type="checkbox" /><span
+                  data-i18n="readReplies"
+                  >قراءة الردود بصوت عالٍ</span
+                ></label
+              >
+            </aside>
+          </div>
+        </section>
+
+        <section class="page" id="page-emergency">
+          <div class="emergency-heading">
+            <small class="eyebrow">DAWAYA EMERGENCY</small>
+            <h2 data-i18n="emTitle">المساعدة الطبية عند الحاجة</h2>
+            <p data-i18n="emText">
+              اسمح بالموقع لعرض المستشفيات وأقسام الطوارئ القريبة.
+            </p>
+          </div>
+          <div class="callout">
+            <div>
+              <b data-i18n="urgent">حالة طارئة في مصر؟</b>
+              <p data-i18n="callNow">
+                اتصل بالإسعاف فوراً، ولا تنتظر الخريطة أو AI.
+              </p>
+            </div>
+            <a class="call-button" href="tel:123"
+              ><span data-i18n="callAmbulance">اتصل بالإسعاف</span
+              ><strong>123</strong></a
+            >
+          </div>
+          <div class="card map-card">
+            <div class="map-head">
+              <div>
+                <h3 data-i18n="nearHospitals">أقرب المستشفيات والطوارئ</h3>
+                <p id="locationStatus" data-i18n="locationAsk">
+                  لن نطلب موقعك إلا عند الضغط على الزر.
+                </p>
+              </div>
+              <button id="locate" class="btn">
+                ⌖ <span data-i18n="useLocation">استخدم موقعي</span>
+              </button>
+            </div>
+            <div id="map"></div>
+            <div id="hospitalList" class="hospital-list">
+              <div class="empty" data-i18n="mapEmpty">
+                ستظهر النتائج هنا بعد تحديد موقعك.
+              </div>
+            </div>
+          </div>
+          <p class="hint" data-i18n="mapCaution">
+            بيانات الخرائط قد تكون ناقصة أو قديمة. تأكد من توفر قسم الطوارئ
+            هاتفياً. لا تعتمد على الخريطة بدلاً من الإسعاف.
+          </p>
+        </section>
+
+        <section class="page" id="page-profile">
+          <div class="section-head">
+            <div>
+              <small class="eyebrow" data-i18n="preferences">التفضيلات</small>
+              <h2 data-i18n="profile">ملفي الصحي</h2>
+            </div>
+          </div>
+          <div class="card">
+            <form id="profileForm" class="form-grid">
+              <label
+                ><span data-i18n="displayName">الاسم المفضل (اختياري)</span
+                ><input id="pName" maxlength="50"
+              /></label>
+              <label
+                ><span data-i18n="age">العمر (اختياري)</span
+                ><input id="pAge" type="number" min="1" max="120"
+              /></label>
+              <label
+                ><span data-i18n="gender">النوع (اختياري)</span
+                ><select id="pGender">
+                  <option value="" data-i18n="preferNot">
+                    أفضل عدم الإجابة
+                  </option>
+                  <option value="male" data-i18n="male">ذكر</option>
+                  <option value="female" data-i18n="female">أنثى</option>
+                  <option value="other" data-i18n="other">
+                    أفضل وصفاً آخر
+                  </option>
+                </select></label
+              >
+              <label
+                ><span data-i18n="language">اللغة</span
+                ><select id="pLanguage">
+                  <option value="ar">العربية</option>
+                  <option value="en">English</option>
+                </select></label
+              >
+              <label class="full"
+                ><span data-i18n="pharmacy">الصيدلية المفضلة</span
+                ><input
+                  id="pPharmacy"
+                  maxlength="100"
+                  placeholder="اسم الصيدلية"
+              /></label>
+              <label class="full"
+                ><span data-i18n="conditions">حالات صحية (اختياري)</span
+                ><textarea id="pConditions" rows="3" maxlength="500"></textarea>
+              </label>
+              <div class="form-actions">
+                <button class="btn" type="submit" data-i18n="saveProfile">
+                  حفظ الملف
+                </button>
+                <button
+                  class="btn danger"
+                  id="deleteData"
+                  type="button"
+                  data-i18n="deleteData"
+                >
+                  حذف كل بيانات هذا المتصفح
+                </button>
+              </div>
+            </form>
+            <p class="hint" data-i18n="localNote">
+              البيانات في هذه النسخة محفوظة محلياً في متصفحك وليست مشفرة أو
+              مناسبة لسجلات المرضى الحقيقية. لا تدخل معلومات صحية حساسة.
+            </p>
+          </div>
+        </section>
+
+        <section class="page" id="page-creator">
+          <div class="section-head">
+            <div>
+              <small class="eyebrow">ABOUT DAWAYA</small>
+              <h2 data-i18n="creatorTitle">صانع موقع Dawaya</h2>
+            </div>
+          </div>
+          <article class="card creator-card">
+            <div class="creator-globe" aria-hidden="true">
+              <div class="globe-sphere"></div>
+            </div>
+            <small class="eyebrow" data-i18n="creatorLabel"
+              >WEBSITE CREATOR</small
+            >
+            <h2 dir="ltr">Mohamed Moataz Nagah</h2>
+            <p data-i18n="creatorText">
+              تم تصميم وتطوير Dawaya بواسطة محمد معتز نجاح.
+            </p>
+            <span class="creator-brand">DAWAYA <span>✚</span></span>
+          </article>
+        </section>
+
+        <footer class="footer">
+          DAWAYA <span>✚</span>
+          <span data-i18n="footer"
+            >معلومات عامة وليست بديلاً عن الرعاية الطبية.</span
+          >
+        </footer>
+      </main>
+    </div>
+
+    <div id="onboarding" class="modal-backdrop" hidden>
+      <section
+        class="onboard-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="onboardTitle"
+      >
+        <div class="onboard-brand">
+          <span class="logo">✚</span><b>Dawaya</b>
+        </div>
+        <small class="eyebrow">WELCOME TO DAWAYA</small>
+        <h2 id="onboardTitle" data-i18n="setupTitle">
+          خلّينا نجهّز مساحتك الصحية
+        </h2>
+        <p data-i18n="setupIntro">
+          أجب عن الأسئلة الاختيارية لتخصيص تجربتك. يمكنك تخطي أي سؤال.
+        </p>
+        <form id="onboardForm" class="form-grid">
+          <label
+            ><span data-i18n="language">اللغة</span
+            ><select id="oLanguage">
+              <option value="ar">العربية</option>
+              <option value="en">English</option>
+            </select></label
+          >
+          <label
+            ><span data-i18n="age">العمر (اختياري)</span
+            ><input id="oAge" type="number" min="1" max="120" placeholder="—"
+          /></label>
+          <label
+            ><span data-i18n="gender">النوع (اختياري)</span
+            ><select id="oGender">
+              <option value="" data-i18n="preferNot">أفضل عدم الإجابة</option>
+              <option value="male" data-i18n="male">ذكر</option>
+              <option value="female" data-i18n="female">أنثى</option>
+              <option value="other" data-i18n="other">أفضل وصفاً آخر</option>
+            </select></label
+          >
+          <label
+            ><span data-i18n="pharmacy">الصيدلية المفضلة</span
+            ><input id="oPharmacy" maxlength="100" placeholder="اسم الصيدلية"
+          /></label>
+          <label class="full"
+            ><span data-i18n="conditions">حالات صحية (اختياري)</span
+            ><textarea id="oConditions" rows="2" maxlength="500"></textarea>
+          </label>
+          <label
+            ><span data-i18n="medName">اسم الدواء (اختياري)</span
+            ><input id="oMedName" maxlength="80"
+          /></label>
+          <label
+            ><span data-i18n="takeAt">موعد التناول (اختياري)</span
+            ><input id="oMedTime" type="time"
+          /></label>
+          <div class="form-actions">
+            <button class="btn" type="submit" data-i18n="finishSetup">
+              ابدأ استخدام Dawaya
+            </button>
+            <button
+              class="btn ghost"
+              type="button"
+              id="skipSetup"
+              data-i18n="skip"
+            >
+              تخطي
+            </button>
+          </div>
+        </form>
+        <p class="hint" data-i18n="setupPrivacy">
+          هذه النسخة تحفظ البيانات على جهازك فقط. لا تدخل معلومات صحية حساسة أو
+          بيانات تعريفية.
+        </p>
+      </section>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      crossorigin=""
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
